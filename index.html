@@ -16,27 +16,306 @@
       background: #000;
     }
 
-    /* Fixed background: the image stays put while content scrolls over it.
-       inset: 0 (not height: 100vh) keeps the box tracking the live layout
-       viewport: on iOS the URL bar expands/collapses the viewport while
-       100vh stays pinned to the large viewport height, which would anchor
-       this image's bottom lower than the visible bottom — out of step
-       with the mask, which anchors to .twin-overlay's inset-0 box. */
+    /* ============================================================
+       Layer 1 — Per-backdrop tile facts (global, authored once).
+       Values from sliced/slice-facts.json. Updated on re-slice.
+       ============================================================ */
+    :root {
+      --c-aspect: 0.863636;        /* C: 1900/2200 */
+      --e-aspect: 2.305825;        /* E: 1900/824  */
+      --s-aspect: 0.287273;        /* S:  632/2200 */
+      --se-aspect: 0.766990;       /* SE: 632/824  */
+      --c-horizon-offset: 0.511579; /* horizon datum from C's top: 972/1900 */
+      --seam: 2px;
+
+      /* Source pixel dimensions for geometry calculations */
+      --c-src-w: 2200;
+      --e-src-w: 824;
+      --c-src-h: 1900;
+      --s-src-h: 632;
+      --full-src-w: 3024;           /* C+E = S+SE total width */
+    }
+
+    /* ============================================================
+       Layer 2 — Per-composition definitions (written once each).
+       Each defines aspect, authored horizon offset, and the three
+       layer lists (backdrop, sky mask, land mask). Lockstep is
+       structural: all three lists share the same geometry vars.
+       ============================================================ */
+    :root {
+      /* --- Base composition: C only --- */
+      --base-aspect: var(--c-aspect);
+      --base-horizon-offset: var(--c-horizon-offset);
+
+      --base-backdrop-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Background-C.jpeg');
+      --base-backdrop-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        100vw auto;
+      --base-backdrop-positions:
+        0 0,
+        0 var(--comp-y-top);
+
+      --base-sky-mask-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Sky-Coverage-Mask-C.png');
+      --base-sky-mask-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        100vw auto;
+      --base-sky-mask-positions:
+        0 0,
+        0 var(--comp-y-top);
+
+      --base-land-mask-images:
+        url('sliced/Land-Coverage-Mask-C.png');
+      --base-land-mask-sizes:
+        100vw auto;
+      --base-land-mask-positions:
+        0 var(--comp-y-top);
+
+      /* --- Single-stack composition: C over S (phone) --- */
+      --ss-aspect: calc(var(--c-aspect) + var(--s-aspect));
+      --ss-horizon-offset: 0.383887; /* authored: 972 / (1900+632) */
+
+      --ss-backdrop-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Background-C.jpeg'),
+        url('sliced/Background-S.jpeg');
+      --ss-backdrop-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        100vw auto,
+        100vw auto;
+      --ss-backdrop-positions:
+        0 0,
+        0 var(--comp-y-top),
+        0 calc(var(--comp-y-top) + 100vw * var(--c-aspect) - var(--seam));
+
+      --ss-sky-mask-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Sky-Coverage-Mask-C.png');
+      --ss-sky-mask-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        100vw auto;
+      --ss-sky-mask-positions:
+        0 0,
+        0 var(--comp-y-top);
+
+      --ss-land-mask-images:
+        url('sliced/Land-Coverage-Mask-C.png'),
+        linear-gradient(#000 0 100%);
+      --ss-land-mask-sizes:
+        100vw auto,
+        100vw calc(100vw * var(--s-aspect) + var(--seam));
+      --ss-land-mask-positions:
+        0 var(--comp-y-top),
+        0 calc(var(--comp-y-top) + 100vw * var(--c-aspect) - var(--seam));
+
+      /* --- Row composition: C + E side by side (horizontal) --- */
+      --row-aspect: calc(1 / (1 / var(--c-aspect) + 1 / var(--e-aspect)));
+      --row-horizon-offset: var(--c-horizon-offset);
+
+      --row-c-w: calc(100vw * var(--c-src-w) / var(--full-src-w));
+      --row-e-w: calc(100vw * var(--e-src-w) / var(--full-src-w) + var(--seam));
+      --row-e-x: calc(100vw * var(--c-src-w) / var(--full-src-w) - var(--seam));
+
+      --row-backdrop-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Background-C.jpeg'),
+        url('sliced/Background-E.jpeg');
+      --row-backdrop-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        var(--row-c-w) auto,
+        var(--row-e-w) auto;
+      --row-backdrop-positions:
+        0 0,
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top);
+
+      --row-sky-mask-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Sky-Coverage-Mask-C.png'),
+        url('sliced/Sky-Coverage-Mask-E.png');
+      --row-sky-mask-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        var(--row-c-w) auto,
+        var(--row-e-w) auto;
+      --row-sky-mask-positions:
+        0 0,
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top);
+
+      --row-land-mask-images:
+        url('sliced/Land-Coverage-Mask-C.png'),
+        url('sliced/Land-Coverage-Mask-E.png');
+      --row-land-mask-sizes:
+        var(--row-c-w) auto,
+        var(--row-e-w) auto;
+      --row-land-mask-positions:
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top);
+
+      /* --- Full grid: C+E over S+SE (vertical tablet) --- */
+      --grid-aspect: calc((var(--c-src-h) + var(--s-src-h)) / var(--full-src-w));
+      --grid-horizon-offset: calc(var(--c-horizon-offset) * var(--c-src-h) / (var(--c-src-h) + var(--s-src-h)));
+
+      --grid-row-h: calc(100vw * var(--c-src-h) / var(--full-src-w));
+      --grid-skirt-h: calc(100vw * var(--s-src-h) / var(--full-src-w));
+      --grid-skirt-y: calc(var(--comp-y-top) + var(--grid-row-h) - var(--seam));
+
+      --grid-backdrop-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Background-C.jpeg'),
+        url('sliced/Background-E.jpeg'),
+        url('sliced/Background-S.jpeg'),
+        url('sliced/Background-SE.jpeg');
+      --grid-backdrop-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        var(--row-c-w) auto,
+        var(--row-e-w) auto,
+        var(--row-c-w) auto,
+        var(--row-e-w) auto;
+      --grid-backdrop-positions:
+        0 0,
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top),
+        0 var(--grid-skirt-y),
+        var(--row-e-x) var(--grid-skirt-y);
+
+      --grid-sky-mask-images:
+        linear-gradient(#fff 0 100%),
+        url('sliced/Sky-Coverage-Mask-C.png'),
+        url('sliced/Sky-Coverage-Mask-E.png');
+      --grid-sky-mask-sizes:
+        100vw max(0px, var(--comp-y-top)),
+        var(--row-c-w) auto,
+        var(--row-e-w) auto;
+      --grid-sky-mask-positions:
+        0 0,
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top);
+
+      --grid-land-mask-images:
+        url('sliced/Land-Coverage-Mask-C.png'),
+        url('sliced/Land-Coverage-Mask-E.png'),
+        linear-gradient(#000 0 100%),
+        linear-gradient(#000 0 100%);
+      --grid-land-mask-sizes:
+        var(--row-c-w) auto,
+        var(--row-e-w) auto,
+        var(--row-c-w) calc(var(--grid-skirt-h) + var(--seam)),
+        var(--row-e-w) calc(var(--grid-skirt-h) + var(--seam));
+      --grid-land-mask-positions:
+        0 var(--comp-y-top),
+        var(--row-e-x) var(--comp-y-top),
+        0 var(--grid-skirt-y),
+        var(--row-e-x) var(--grid-skirt-y);
+    }
+
+    /* ============================================================
+       Global placement math — computed once, shared by all regimes.
+       y_top = t * H_svh - o * h
+       ============================================================ */
+    :root {
+      --photo-comp-width: 100vw;
+      --photo-comp-height: calc(var(--photo-comp-width) * var(--photo-comp-aspect));
+      --comp-y-top: calc(
+        var(--viewport-horizon-target) * 100svh
+        - var(--photo-composition-horizon-offset) * var(--photo-comp-height)
+      );
+    }
+
+    /* ============================================================
+       Layer 3 — Regime blocks (media queries).
+       Each is a contiguous alias group: horizon target, scale policy
+       (implicit: width-keyed), and composition aliases.
+       Base regime values are the defaults in :root below.
+       ============================================================ */
+    :root {
+      /* Base regime: C only */
+      --viewport-horizon-target: 0.5;
+      --photo-comp-aspect: var(--base-aspect);
+      --photo-composition-horizon-offset: var(--base-horizon-offset);
+      --backdrop-images: var(--base-backdrop-images);
+      --backdrop-sizes: var(--base-backdrop-sizes);
+      --backdrop-positions: var(--base-backdrop-positions);
+      --sky-mask-images: var(--base-sky-mask-images);
+      --sky-mask-sizes: var(--base-sky-mask-sizes);
+      --sky-mask-positions: var(--base-sky-mask-positions);
+      --land-mask-images: var(--base-land-mask-images);
+      --land-mask-sizes: var(--base-land-mask-sizes);
+      --land-mask-positions: var(--base-land-mask-positions);
+    }
+
+    /* Phone (portrait, narrow): sky + C + S */
+    @media (orientation: portrait) and (max-width: 480px) {
+      :root {
+        --viewport-horizon-target: 0.55;
+        --photo-comp-aspect: var(--ss-aspect);
+        --photo-composition-horizon-offset: var(--ss-horizon-offset);
+        --backdrop-images: var(--ss-backdrop-images);
+        --backdrop-sizes: var(--ss-backdrop-sizes);
+        --backdrop-positions: var(--ss-backdrop-positions);
+        --sky-mask-images: var(--ss-sky-mask-images);
+        --sky-mask-sizes: var(--ss-sky-mask-sizes);
+        --sky-mask-positions: var(--ss-sky-mask-positions);
+        --land-mask-images: var(--ss-land-mask-images);
+        --land-mask-sizes: var(--ss-land-mask-sizes);
+        --land-mask-positions: var(--ss-land-mask-positions);
+      }
+    }
+
+    /* Vertical tablet (portrait, wider): sky + C + E + S + SE */
+    @media (orientation: portrait) and (min-width: 481px) {
+      :root {
+        --viewport-horizon-target: 0.5;
+        --photo-comp-aspect: var(--grid-aspect);
+        --photo-composition-horizon-offset: var(--grid-horizon-offset);
+        --backdrop-images: var(--grid-backdrop-images);
+        --backdrop-sizes: var(--grid-backdrop-sizes);
+        --backdrop-positions: var(--grid-backdrop-positions);
+        --sky-mask-images: var(--grid-sky-mask-images);
+        --sky-mask-sizes: var(--grid-sky-mask-sizes);
+        --sky-mask-positions: var(--grid-sky-mask-positions);
+        --land-mask-images: var(--grid-land-mask-images);
+        --land-mask-sizes: var(--grid-land-mask-sizes);
+        --land-mask-positions: var(--grid-land-mask-positions);
+      }
+    }
+
+    /* Horizontal (landscape): sky + C + E, black gap below */
+    @media (orientation: landscape) {
+      :root {
+        --viewport-horizon-target: 0.4;
+        --photo-comp-aspect: var(--row-aspect);
+        --photo-composition-horizon-offset: var(--row-horizon-offset);
+        --backdrop-images: var(--row-backdrop-images);
+        --backdrop-sizes: var(--row-backdrop-sizes);
+        --backdrop-positions: var(--row-backdrop-positions);
+        --sky-mask-images: var(--row-sky-mask-images);
+        --sky-mask-sizes: var(--row-sky-mask-sizes);
+        --sky-mask-positions: var(--row-sky-mask-positions);
+        --land-mask-images: var(--row-land-mask-images);
+        --land-mask-sizes: var(--row-land-mask-sizes);
+        --land-mask-positions: var(--row-land-mask-positions);
+      }
+    }
+
+    /* ============================================================
+       Consuming rules — outside all media queries, consuming the
+       aliased variables so lockstep is structural.
+       ============================================================ */
+
+    /* Fixed background: the tiles stay put while content scrolls over
+       them. inset: 0 keeps the box tracking the live layout viewport.
+       No whole-box background-color: the sky strip is a sized layer
+       (white above the photo-composition, body black shows below). */
     .background {
       position: fixed;
       inset: 0;
-      /* Degenerate sky tile (docs/responsive-extension-tiles.md): flat
-         white fill behind the image. A bottom-anchored image leaves an
-         uncovered strip above itself on tall viewports; without the
-         fill that strip shows body's black. A colour fill carries no
-         geometry, so there is nothing to keep in lockstep — the seam
-         at the image's own top edge is inherent to the composition. */
-      background-color: #fff;
-      background-image: url('Background.jpeg');
-      background-size:
-        100vw auto;
-      background-position:
-        center bottom;
+      background-image: var(--backdrop-images);
+      background-size: var(--backdrop-sizes);
+      background-position: var(--backdrop-positions);
       background-repeat: no-repeat;
       z-index: -1;
     }
@@ -50,25 +329,7 @@
       padding: 70svh 8vw 120svh 0;
     }
 
-    /* The two coverage masks are geometric twins of the backdrop image:
-       same scene, same dimensions, carrying alpha coverage instead of
-       colour — one opaque over the sky, the other over the land, exact
-       complements. The size/position values mirror .background's own;
-       masks and backdrop must stay in lockstep (per breakpoint, if there
-       is ever more than one backdrop configuration). */
-    :root {
-      --sky-mask-image: url('Sky-Coverage-Mask.png');
-      --land-mask-image: url('Land-Coverage-Mask.png');
-      --mask-size: 100vw auto;
-      --mask-position: center bottom;
-      /* Background.jpeg's intrinsic height-to-width ratio. Only the
-         sky twin's procedural strip tile consumes it; keep it in sync
-         whenever the backdrop image changes. */
-      --backdrop-height-to-width: 4032 / 3024;
-    }
-
     .content p {
-      /* font-size: clamp(2rem, 5vw, 4.5rem); */
       font-size: clamp(1rem, 2.5vw, 2.5rem);
       line-height: 1.25;
       margin-bottom: 1.5em;
@@ -85,12 +346,8 @@
     }
 
     /* Once the clones are built, the in-flow base becomes invisible ink.
-       It still carries layout (the document height the sync math depends
-       on), selection, and screen-reader text — but it must not paint:
-       an unmasked copy over the sky is the very glitch this
-       architecture exists to remove. Gated on both the script's twins
-       class and the CSS feature test, so any failure path leaves the
-       visible base as the fallback. */
+       Gated on both the script's twins class and the CSS feature test,
+       so any failure path leaves the visible base as the fallback. */
     @supports (animation-timeline: scroll()) {
       .twins .content p {
         color: transparent;
@@ -98,52 +355,35 @@
     }
 
     /* Complementary twin overlays: each colour of text is confined to
-       its own side of the horizon by a viewport-anchored coverage mask,
-       so no copy can ever paint the wrong colour in the wrong region.
-       Neither layer nor the backdrop uses background-attachment, so the
-       property iOS Safari breaks is never touched. */
+       its own side of the horizon by a viewport-anchored coverage mask.
+       Both masks consume the same aliased geometry variables as the
+       backdrop, so the three layer lists stay in lockstep by construction. */
     .twin-overlay {
       position: fixed;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
       user-select: none;
-      -webkit-mask-size: var(--mask-size);
-      mask-size: var(--mask-size);
-      -webkit-mask-position: var(--mask-position);
-      mask-position: var(--mask-position);
       -webkit-mask-repeat: no-repeat;
       mask-repeat: no-repeat;
     }
 
-    /* The sky twin carries a second, procedural coverage layer: the
-       degenerate sky tile's counterpart. Where the backdrop's white
-       fill shows above the image, sky-coloured text must still paint,
-       but the mask image — a geometric twin of the backdrop — stops
-       at the image's top edge. The strip layer's height is the live
-       viewport (100% of this inset-0 box, never 100vh: the large
-       viewport would drift out of step on iOS) minus the image's
-       rendered height; max() clamps it to nothing when the image
-       already overflows the top. Default mask-composite (add) unions
-       it with the image's own coverage, and the +2px is the seam
-       allowance over the image's top edge, as the historical sky box
-       used. */
     .twin-overlay.sky {
-      -webkit-mask-image: var(--sky-mask-image), linear-gradient(#fff, #fff);
-      mask-image: var(--sky-mask-image), linear-gradient(#fff, #fff);
-      -webkit-mask-size:
-        var(--mask-size),
-        100% max(0px, calc(100% - 100vw * var(--backdrop-height-to-width) + 2px));
-      mask-size:
-        var(--mask-size),
-        100% max(0px, calc(100% - 100vw * var(--backdrop-height-to-width) + 2px));
-      -webkit-mask-position: var(--mask-position), center top;
-      mask-position: var(--mask-position), center top;
+      -webkit-mask-image: var(--sky-mask-images);
+      mask-image: var(--sky-mask-images);
+      -webkit-mask-size: var(--sky-mask-sizes);
+      mask-size: var(--sky-mask-sizes);
+      -webkit-mask-position: var(--sky-mask-positions);
+      mask-position: var(--sky-mask-positions);
     }
 
     .twin-overlay.land {
-      -webkit-mask-image: var(--land-mask-image);
-      mask-image: var(--land-mask-image);
+      -webkit-mask-image: var(--land-mask-images);
+      mask-image: var(--land-mask-images);
+      -webkit-mask-size: var(--land-mask-sizes);
+      mask-size: var(--land-mask-sizes);
+      -webkit-mask-position: var(--land-mask-positions);
+      mask-position: var(--land-mask-positions);
     }
 
     /* Lockstep sync: the clone's height equals the document's scroll
@@ -152,10 +392,6 @@
     .twin-overlay .content {
       animation: twin-scroll linear both;
       animation-timeline: scroll(root);
-      /* Each clone gets its own composited layer, so the two twins'
-         frame updates commit together — the copies stay mutually
-         aligned, which is what keeps the horizon boundary between
-         their complementary regions clean. */
       will-change: transform;
     }
 
@@ -171,10 +407,7 @@
       from { transform: translateY(0); }
       /* 100dvh, not 100vh: the scroll timeline's range is measured against
          the live viewport, which shrinks when iOS expands the URL bar,
-         while 100vh stays pinned to the large viewport. That mismatch
-         desyncs the twin proportionally to scroll depth; dvh keeps the
-         end keyframe consistent with the timeline's range at every
-         toolbar state. */
+         while 100vh stays pinned to the large viewport. */
       to { transform: translateY(calc(-100% + 100dvh)); }
     }
 
@@ -198,21 +431,15 @@
   </main>
 
   <!-- Fixed layers the JS clones are placed in, each clipped to one
-       side of the horizon by its complementary coverage mask. Empty
-       without JavaScript: the base text above is then the whole page. -->
+       side of the horizon by its complementary coverage mask. -->
   <div class="twin-overlay sky"></div>
   <div class="twin-overlay land"></div>
 
   <script>
-    // Fixed-mask twin text refinement (docs/technique-alternatives.md):
-    // confine each colour to its own side of the horizon with
-    // complementary coverage masks, so no copy can ever paint the wrong
-    // colour in the wrong region — the sync no longer has to be
-    // frame-exact to look right.
+    // Fixed-mask twin text refinement: confine each colour to its own
+    // side of the horizon with complementary coverage masks.
     // Build both clones only when scroll-driven animations exist, then
-    // mark the document so CSS turns the in-flow base into invisible
-    // ink. The class is added last: any failure above leaves the base
-    // visible as the fallback.
+    // mark the document so CSS turns the in-flow base into invisible ink.
     if (CSS.supports('animation-timeline', 'scroll()')) {
       const base = document.querySelector('.content');
       for (const overlay of document.querySelectorAll('.twin-overlay')) {
@@ -225,17 +452,14 @@
 
     // Re-bind the animations after a resize: WebKit captures the scroll
     // timeline's range and the transform's percentage base when an
-    // animation is created and does not re-read them when layout
-    // changes, which permanently desyncs the twins. Toggling
-    // animation-name forces a fresh binding against the new geometry —
-    // each clone's animation is bound separately.
+    // animation is created and does not re-read them when layout changes.
     let rebind;
     addEventListener('resize', () => {
       clearTimeout(rebind);
       rebind = setTimeout(() => {
         for (const twin of document.querySelectorAll('.twin-overlay .content')) {
           twin.style.animationName = 'none';
-          void twin.offsetWidth; // flush so the reset takes effect
+          void twin.offsetWidth;
           twin.style.animationName = '';
         }
       }, 150);
