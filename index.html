@@ -28,6 +28,20 @@
       --c-horizon-offset: 0.511579; /* horizon datum from C's top: 972/1900 */
       --seam: 2px;
 
+      /* Per-backdrop text placement: authored against the photograph's
+         content as fractions of the anchor tile C's horizontal extent.
+         0.0 = C's left edge (the viewport's left edge in every
+         composition, since there are no W tiles); 1.0 = C's right edge
+         (the C/E seam in the row/grid compositions, the right screen
+         edge in base and phone). The right boundary may exceed 1.0 to
+         span the seam; a left boundary below 0.0 has no meaning.
+         Use the sentinel 1000 for deliberate viewport-edge placement.
+         No legality validation and no fallbacks: a bad value must
+         fail loudly, not silently. */
+      --text-left-anchor-boundary: 0.5;
+      --text-right-anchor-boundary: 0.95;
+      --text-edge-inset: 2vw;
+
       /* Source pixel dimensions for geometry calculations */
       --c-src-w: 2200;
       --e-src-w: 824;
@@ -235,6 +249,7 @@
       /* Base regime: C only */
       --regime-name: 'base';
       --viewport-horizon-target: 0.65;
+      --anchor-tile-width: 100vw; /* C spans the full width here */
       --text-horizon-clearance: 10svh; /* tunable: gap between the anchored horizon datum and paragraph 1 */
       --photo-comp-aspect: var(--base-aspect);
       --photo-composition-horizon-offset: var(--base-horizon-offset);
@@ -254,6 +269,7 @@
       :root {
         --regime-name: 'phone';
         --viewport-horizon-target: 0.7;
+        --anchor-tile-width: 100vw; /* C spans the full width here */
         --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--ss-aspect);
         --photo-composition-horizon-offset: var(--ss-horizon-offset);
@@ -274,6 +290,7 @@
       :root {
         --regime-name: 'vertical-tablet';
         --viewport-horizon-target: 0.65;
+        --anchor-tile-width: var(--row-c-w); /* C shares the viewport width with E */
         --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--grid-aspect);
         --photo-composition-horizon-offset: var(--grid-horizon-offset);
@@ -294,6 +311,7 @@
       :root {
         --regime-name: 'horizontal';
         --viewport-horizon-target: 0.6;
+        --anchor-tile-width: var(--row-c-w); /* C shares the viewport width with E */
         --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--row-aspect);
         --photo-composition-horizon-offset: var(--row-horizon-offset);
@@ -329,16 +347,22 @@
     }
 
     .content {
-      /* Right-hand column: box is pushed to the right edge of the viewport */
-      width: min(42vw, 560px);
-      min-width: 300px;
-      margin-left: auto;
+      /* Horizontal placement: both boundaries are fractions of the
+         anchor tile's rendered width (see the Layer 1 comment), so the
+         same authored value points at the same image content in every
+         regime. Values past 1.0 span the C/E seam; the sentinel 1000
+         pins a side to the viewport edge. Each side is clamped to the
+         authored edge inset, so a column can never spill off the
+         viewport: developer-tuned when the value fits, edge when it
+         does not. No var() fallbacks: a typoed value fails loudly. */
+      margin-left: max(calc(var(--text-left-anchor-boundary) * var(--anchor-tile-width)), var(--text-edge-inset));
+      margin-right: max(calc(100vw - var(--text-right-anchor-boundary) * var(--anchor-tile-width)), var(--text-edge-inset));
       /* Top padding is derived from the anchored horizon (target x 100svh)
          plus a small per-regime clearance knob, so paragraph 1 always starts
          just below the crinkly boundary instead of above it in low-target
          regimes. svh keeps the clone stack's height stable when mobile
          browser chrome expands/collapses. */
-      padding: calc(var(--viewport-horizon-target) * 100svh + var(--text-horizon-clearance)) 8vw 120svh 0;
+      padding: calc(var(--viewport-horizon-target) * 100svh + var(--text-horizon-clearance)) 0 120svh 0;
     }
 
     .content p {
