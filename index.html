@@ -235,6 +235,7 @@
       /* Base regime: C only */
       --regime-name: 'base';
       --viewport-horizon-target: 0.65;
+      --text-horizon-clearance: 10svh; /* tunable: gap between the anchored horizon datum and paragraph 1 */
       --photo-comp-aspect: var(--base-aspect);
       --photo-composition-horizon-offset: var(--base-horizon-offset);
       --backdrop-images: var(--base-backdrop-images);
@@ -253,6 +254,7 @@
       :root {
         --regime-name: 'phone';
         --viewport-horizon-target: 0.7;
+        --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--ss-aspect);
         --photo-composition-horizon-offset: var(--ss-horizon-offset);
         --backdrop-images: var(--ss-backdrop-images);
@@ -272,6 +274,7 @@
       :root {
         --regime-name: 'vertical-tablet';
         --viewport-horizon-target: 0.65;
+        --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--grid-aspect);
         --photo-composition-horizon-offset: var(--grid-horizon-offset);
         --backdrop-images: var(--grid-backdrop-images);
@@ -291,6 +294,7 @@
       :root {
         --regime-name: 'horizontal';
         --viewport-horizon-target: 0.6;
+        --text-horizon-clearance: 10svh;
         --photo-comp-aspect: var(--row-aspect);
         --photo-composition-horizon-offset: var(--row-horizon-offset);
         --backdrop-images: var(--row-backdrop-images);
@@ -329,8 +333,12 @@
       width: min(42vw, 560px);
       min-width: 300px;
       margin-left: auto;
-      /* svh keeps the reveal stable when mobile browser chrome expands/collapses */
-      padding: 70svh 8vw 120svh 0;
+      /* Top padding is derived from the anchored horizon (target x 100svh)
+         plus a small per-regime clearance knob, so paragraph 1 always starts
+         just below the crinkly boundary instead of above it in low-target
+         regimes. svh keeps the clone stack's height stable when mobile
+         browser chrome expands/collapses. */
+      padding: calc(var(--viewport-horizon-target) * 100svh + var(--text-horizon-clearance)) 8vw 120svh 0;
     }
 
     .content p {
