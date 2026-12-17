@@ -234,7 +234,7 @@
     :root {
       /* Base regime: C only */
       --regime-name: 'base';
-      --viewport-horizon-target: 0.5;
+      --viewport-horizon-target: 0.65;
       --photo-comp-aspect: var(--base-aspect);
       --photo-composition-horizon-offset: var(--base-horizon-offset);
       --backdrop-images: var(--base-backdrop-images);
@@ -249,10 +249,10 @@
     }
 
     /* Phone (portrait, narrow): sky + C + S */
-    @media (orientation: portrait) and (max-width: 480px) {
+    @media (orientation: portrait) and (max-width: 760px) {
       :root {
         --regime-name: 'phone';
-        --viewport-horizon-target: 0.55;
+        --viewport-horizon-target: 0.7;
         --photo-comp-aspect: var(--ss-aspect);
         --photo-composition-horizon-offset: var(--ss-horizon-offset);
         --backdrop-images: var(--ss-backdrop-images);
@@ -268,10 +268,10 @@
     }
 
     /* Vertical tablet (portrait, wider): sky + C + E + S + SE */
-    @media (orientation: portrait) and (min-width: 481px) {
+    @media (orientation: portrait) and (min-width: 716px) {
       :root {
         --regime-name: 'vertical-tablet';
-        --viewport-horizon-target: 0.5;
+        --viewport-horizon-target: 0.65;
         --photo-comp-aspect: var(--grid-aspect);
         --photo-composition-horizon-offset: var(--grid-horizon-offset);
         --backdrop-images: var(--grid-backdrop-images);
@@ -290,7 +290,7 @@
     @media (orientation: landscape) {
       :root {
         --regime-name: 'horizontal';
-        --viewport-horizon-target: 0.4;
+        --viewport-horizon-target: 0.6;
         --photo-comp-aspect: var(--row-aspect);
         --photo-composition-horizon-offset: var(--row-horizon-offset);
         --backdrop-images: var(--row-backdrop-images);
