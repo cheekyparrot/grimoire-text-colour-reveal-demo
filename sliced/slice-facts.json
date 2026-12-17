@@ -1,0 +1,59 @@
+{
+  "source": {
+    "width": 3024,
+    "height": 4032,
+    "crop_left": 0,
+    "crop_top": 1500
+  },
+  "seam_px": 2,
+  "tiles": {
+    "C": {
+      "rect": [
+        0,
+        1500,
+        2200,
+        3400
+      ],
+      "width": 2200,
+      "height": 1900,
+      "aspect_h_over_w": 0.863636
+    },
+    "E": {
+      "rect": [
+        2200,
+        1500,
+        3024,
+        3400
+      ],
+      "width": 824,
+      "height": 1900,
+      "aspect_h_over_w": 2.305825
+    },
+    "S": {
+      "rect": [
+        0,
+        3400,
+        2200,
+        4032
+      ],
+      "width": 2200,
+      "height": 632,
+      "aspect_h_over_w": 0.287273
+    },
+    "SE": {
+      "rect": [
+        2200,
+        3400,
+        3024,
+        4032
+      ],
+      "width": 824,
+      "height": 632,
+      "aspect_h_over_w": 0.76699
+    }
+  },
+  "horizon": {
+    "datum_row": 2472,
+    "c_horizon_offset": 0.511579
+  }
+}
