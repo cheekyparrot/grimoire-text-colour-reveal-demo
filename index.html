@@ -233,6 +233,7 @@
        ============================================================ */
     :root {
       /* Base regime: C only */
+      --regime-name: 'base';
       --viewport-horizon-target: 0.5;
       --photo-comp-aspect: var(--base-aspect);
       --photo-composition-horizon-offset: var(--base-horizon-offset);
@@ -250,6 +251,7 @@
     /* Phone (portrait, narrow): sky + C + S */
     @media (orientation: portrait) and (max-width: 480px) {
       :root {
+        --regime-name: 'phone';
         --viewport-horizon-target: 0.55;
         --photo-comp-aspect: var(--ss-aspect);
         --photo-composition-horizon-offset: var(--ss-horizon-offset);
@@ -268,6 +270,7 @@
     /* Vertical tablet (portrait, wider): sky + C + E + S + SE */
     @media (orientation: portrait) and (min-width: 481px) {
       :root {
+        --regime-name: 'vertical-tablet';
         --viewport-horizon-target: 0.5;
         --photo-comp-aspect: var(--grid-aspect);
         --photo-composition-horizon-offset: var(--grid-horizon-offset);
@@ -286,6 +289,7 @@
     /* Horizontal (landscape): sky + C + E, black gap below */
     @media (orientation: landscape) {
       :root {
+        --regime-name: 'horizontal';
         --viewport-horizon-target: 0.4;
         --photo-comp-aspect: var(--row-aspect);
         --photo-composition-horizon-offset: var(--row-horizon-offset);
@@ -418,10 +422,44 @@
         display: none;
       }
     }
+
+    /* ============================================================
+       Dev-only regime badge — remove before shipping.
+       Each regime block sets --regime-name alongside its other
+       aliases, so the badge can only ever agree with the active
+       media query. Pure CSS: no JS, no listeners, no reflow.
+       ============================================================ */
+    .regime-status {
+      position: fixed;
+      top: 0.5rem;
+      left: 0.5rem;
+      z-index: 10;
+      font-family: monospace;
+      font-size: 0.75rem;
+      line-height: 1;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.65);
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.25rem;
+      pointer-events: none;
+    }
+
+    .regime-status::before {
+      content: 'regime: ';
+      opacity: 0.7;
+    }
+
+    .regime-status::after {
+      content: var(--regime-name);
+    }
+  
   </style>
 </head>
 <body>
   <div class="background"></div>
+
+  <!-- Dev-only: displays the active regime. Remove before shipping. -->
+  <div class="regime-status" aria-hidden="true"></div>
 
   <main class="content">
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
