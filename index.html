@@ -270,7 +270,7 @@
         --regime-name: 'phone';
         --viewport-horizon-target: 0.7;
         --anchor-tile-width: 100vw; /* C spans the full width here */
-        --text-horizon-clearance: 10svh;
+        --text-horizon-clearance: 4svh;
         --photo-comp-aspect: var(--ss-aspect);
         --photo-composition-horizon-offset: var(--ss-horizon-offset);
         --backdrop-images: var(--ss-backdrop-images);
@@ -293,7 +293,7 @@
         --anchor-tile-width: var(--row-c-w); /* C shares the viewport width with E */
         --text-left-anchor-boundary: 0.75;
         --text-right-anchor-boundary: 1.2;
-        --text-horizon-clearance: 10svh;
+        --text-horizon-clearance: 5svh;
         --photo-comp-aspect: var(--grid-aspect);
         --photo-composition-horizon-offset: var(--grid-horizon-offset);
         --backdrop-images: var(--grid-backdrop-images);
@@ -316,7 +316,7 @@
         --anchor-tile-width: var(--row-c-w); /* C shares the viewport width with E */
         --text-left-anchor-boundary: 0.75;
         --text-right-anchor-boundary: 1.2;
-        --text-horizon-clearance: 10svh;
+        --text-horizon-clearance: 3svh;
         --photo-comp-aspect: var(--row-aspect);
         --photo-composition-horizon-offset: var(--row-horizon-offset);
         --backdrop-images: var(--row-backdrop-images);
@@ -498,10 +498,11 @@
   <div class="regime-status" aria-hidden="true"></div>
 
   <main class="content">
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-    <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-    <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
-    <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+    <p>Grimoire is a demonstration of a novel CSS technique for providing robust background colour contrast for text scrolling above a background image: a scene with a horizon between distinctly coloured regions of sky and land.</p>
+    <p>The current cemetery background image is chosen not for aesthetic merit, but because the rough horizon shape and general composition provide a demanding test bed for the technique.</p>
+    <p>An expansive background image is a challenge for responsive design. The project addresses this by slicing the background into tiles and assembling a composition of those tiles for each viewport.</p>
+    <p>The project employs three copies of the same text: an invisible original, along with sky and land twins. The visibility of the latter two is determined by a pair of complementary sky and land coverage masks, the use of which significantly reduces tearing artefacts. The sole use of JavaScript in the project is a few lines that clone the twins and re-bind the animations on resize (a WebKit workaround).</p>
+    <p>The project uses CSS scroll-driven animations. It is novel in the sense that it relies on recently released browser technology, in particular the animation-timeline property, which became available in Safari/iOS 26 in 2025 and in Edge and Chrome in 2023.</p>
   </main>
 
   <!-- Fixed layers the JS clones are placed in, each clipped to one
