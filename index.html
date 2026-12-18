@@ -503,6 +503,7 @@
     <p>An expansive background image is a challenge for responsive design. The project addresses this by slicing the background into tiles and assembling a composition of those tiles for each viewport.</p>
     <p>The project employs three copies of the same text: an invisible original, along with sky and land twins. The visibility of the latter two is determined by a pair of complementary sky and land coverage masks, the use of which significantly reduces tearing artefacts. The sole use of JavaScript in the project is a few lines that clone the twins and re-bind the animations on resize (a WebKit workaround).</p>
     <p>The project uses CSS scroll-driven animations. It is novel in the sense that it relies on recently released browser technology, in particular the animation-timeline property, which became available in Safari/iOS 26 in 2025 and in Edge and Chrome in 2023.</p>
+    <p>The responsive implementation is best seen by resizing the window: the tile composition, horizon placement and text column all change with the viewport. The current viewport configuration is visible in the status display in the top left.</p>
   </main>
 
   <!-- Fixed layers the JS clones are placed in, each clipped to one
